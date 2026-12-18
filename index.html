@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#050403">
+<title>皮嫁衣</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&display=swap">
+<style>
+:root{
+  --ink:#e5dac6;
+  --ink-2:#bcae95;
+  --ink-3:#7d7058;
+  --blood:#a8261a;
+  --blood-2:#6d130c;
+  --blood-3:#d94a33;
+  --gold:#8d7550;
+  --bg:#050403;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Noto Serif SC','Songti SC','STSong','SimSun',serif;
+  letter-spacing:.045em;
+  overflow:hidden;
+  -webkit-text-size-adjust:100%;
+  font-variant-emoji:text;
+}
+
+/* ===== 底层氛围 ===== */
+#bg{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(120% 80% at 50% 8%, rgba(122,32,22,.20), transparent 60%),
+    radial-gradient(90% 60% at 50% 100%, rgba(60,14,10,.26), transparent 70%),
+    radial-gradient(60% 40% at 50% 45%, rgba(40,30,22,.35), #050403 78%);
+}
+#vig{
+  position:fixed;inset:0;z-index:6;pointer-events:none;
+  background:radial-gradient(circle at 50% 45%, transparent 30%, rgba(0,0,0,.55) 78%, rgba(0,0,0,.9) 100%);
+  transition:background 1.2s ease;
+}
+body.heavy #vig{
+  background:radial-gradient(circle at 50% 45%, rgba(60,6,3,.10) 16%, rgba(70,8,4,.55) 68%, rgba(0,0,0,.95) 100%);
+}
+#noise{
+  position:fixed;inset:-50%;z-index:7;pointer-events:none;opacity:.055;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1.1s steps(3) infinite;
+}
+@keyframes grain{
+  0%{transform:translate(0,0)}
+  33%{transform:translate(-2%,1.5%)}
+  66%{transform:translate(1.5%,-2%)}
+  100%{transform:translate(0,0)}
+}
+#flash{
+  position:fixed;inset:0;z-index:20;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 50%, rgba(190,40,25,.85), rgba(90,10,6,.9));
+  transition:opacity .12s ease;
+}
+#flash.on{opacity:.42}
+#flash.fade{opacity:0;transition:opacity 1.1s ease}
+
+/* 飘落的红线 */
+#threads{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+#threads i{
+  position:absolute;top:-12vh;width:1px;height:11vh;
+  background:linear-gradient(to bottom, transparent, rgba(168,38,26,.55), transparent);
+  animation:fall linear infinite;
+}
+@keyframes fall{
+  0%{transform:translateY(-15vh) rotate(4deg);opacity:0}
+  12%{opacity:.9}
+  88%{opacity:.5}
+  100%{transform:translateY(120vh) rotate(-6deg);opacity:0}
+}
+
+/* ===== HUD ===== */
+#hud{
+  position:relative;z-index:12;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:calc(env(safe-area-inset-top) + 14px) 20px 10px;
+  transition:opacity .5s;
+}
+#hud.hide{opacity:0;pointer-events:none}
+#stitchBox{display:flex;align-items:center;gap:10px}
+#stitchBox .lbl{
+  font-size:11px;letter-spacing:.4em;color:var(--ink-3);
+}
+#marks{display:flex;gap:4px}
+#marks i{
+  display:block;width:3px;height:13px;border-radius:1px;
+  background:rgba(160,140,110,.10);
+  transform:skewX(-18deg);
+  transition:background .5s, box-shadow .5s;
+}
+#marks i.on{
+  background:var(--blood);
+  box-shadow:0 0 8px rgba(168,38,26,.85);
+}
+#stitchBox.hit #marks i.on{animation:pulseMark .55s ease}
+@keyframes pulseMark{50%{background:var(--blood-3);box-shadow:0 0 16px rgba(217,74,51,1)}}
+.hudBtns{display:flex;gap:8px}
+.hudBtns button{
+  font-family:inherit;color:var(--ink-2);background:transparent;
+  border:1px solid rgba(141,117,80,.35);
+  width:34px;height:34px;border-radius:50%;
+  font-size:13px;cursor:pointer;transition:.25s;padding:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.hudBtns button:active{background:rgba(141,117,80,.18)}
+.hudBtns button.off{opacity:.32}
+.hudBtns button.locked{border-color:rgba(168,38,26,.85);color:#e8b0a6}
+.hudBtns button.locked::after{
+  content:'';position:absolute;width:5px;height:5px;border-radius:50%;
+  background:var(--blood-3);box-shadow:0 0 7px var(--blood-3);
+  transform:translate(13px,-13px);
+}
+.hudBtns button{position:relative}
+#toast{
+  position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));
+  transform:translate(-50%,12px);z-index:60;
+  background:rgba(14,10,8,.95);border:1px solid rgba(168,38,26,.55);
+  color:#e9d9bd;font-size:12.5px;letter-spacing:.12em;line-height:1.7;
+  padding:11px 18px;max-width:86vw;text-align:center;
+  opacity:0;pointer-events:none;transition:opacity .4s, transform .4s;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ===== 主体 ===== */
+#wrap{
+  position:relative;z-index:10;
+  flex:1 1 auto;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+#scene{
+  max-width:660px;margin:0 auto;
+  padding:8px 26px calc(80px + env(safe-area-inset-bottom));
+  transition:opacity .26s ease, transform .26s ease;
+}
+#scene.out{opacity:0;transform:translateY(-6px)}
+
+.ch{
+  font-size:11px;letter-spacing:.5em;color:var(--gold);
+  margin:6px 0 26px;text-indent:.5em;
+  display:flex;align-items:center;gap:14px;opacity:.8;
+}
+.ch::after{content:'';flex:1;height:1px;background:linear-gradient(to right,rgba(141,117,80,.4),transparent)}
+
+.ln{
+  margin:0 0 1.05em;
+  font-size:clamp(15px,4.1vw,17px);
+  line-height:2.05;
+  color:var(--ink);
+  opacity:0;
+  animation:fadeUp .95s cubic-bezier(.2,.7,.3,1) forwards;
+  text-wrap:pretty;
+}
+.ln.dim{color:var(--ink-2)}
+.ln.say{color:#f2e6cf;padding-left:14px;border-left:1px solid rgba(168,38,26,.5)}
+.ln.mark{color:var(--blood-3);letter-spacing:.12em}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(11px);filter:blur(3px)}
+  to{opacity:1;transform:none;filter:blur(0)}
+}
+
+/* ===== 选项 ===== */
+#choices{margin-top:34px;opacity:0;transition:opacity .5s}
+#choices.show{opacity:1}
+.choice{
+  display:block;width:100%;text-align:left;
+  font-family:inherit;font-size:15px;line-height:1.75;letter-spacing:.045em;
+  color:var(--ink);
+  background:linear-gradient(100deg,rgba(168,38,26,.13),rgba(168,38,26,.03) 55%,transparent);
+  border:1px solid rgba(168,38,26,.26);
+  border-left:2px solid rgba(168,38,26,.78);
+  padding:15px 18px;margin:0 0 10px;
+  cursor:pointer;position:relative;
+  transition:transform .18s ease, background .25s, border-color .25s;
+  -webkit-appearance:none;
+}
+.choice span{position:relative;z-index:1;display:block}
+.choice::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(100deg,rgba(168,38,26,.28),rgba(168,38,26,.06));
+  opacity:0;transition:opacity .25s;
+}
+.choice:active{transform:scale(.982)}
+.choice:active::before{opacity:1}
+.choice.ghost{
+  border-left-color:rgba(141,117,80,.5);
+  border-color:rgba(141,117,80,.18);
+  background:transparent;color:var(--ink-2);font-size:14px;
+}
+.choice.ghost::before{background:rgba(141,117,80,.14)}
+
+.hint{
+  text-align:center;font-size:11.5px;letter-spacing:.3em;color:rgba(125,112,88,.75);
+  margin-top:26px;animation:blink 2.6s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:.8}}
+
+/* ===== 童谣 ===== */
+#scene.rhyme{
+  display:flex;flex-direction:column;justify-content:center;
+  min-height:calc(100dvh - 150px);
+  text-align:center;padding-bottom:18vh;
+}
+.rhyme .ch{justify-content:center;margin-bottom:38px}
+.rhyme .ch::after{display:none}
+.rl{
+  margin:0 0 .62em;
+  font-size:clamp(18px,5.4vw,24px);
+  line-height:1.9;letter-spacing:.1em;
+  color:#efe2c8;
+  opacity:0;
+  animation:rIn 1.5s cubic-bezier(.15,.8,.3,1) forwards;
+  text-shadow:0 0 28px rgba(168,38,26,.4),0 0 60px rgba(120,20,12,.25);
+}
+.rl.hot{color:#e8bcae;text-shadow:0 0 30px rgba(200,60,40,.55)}
+@keyframes rIn{
+  from{opacity:0;transform:translateY(16px) scale(.985);filter:blur(6px)}
+  to{opacity:1;transform:none;filter:blur(0)}
+}
+
+/* ===== 标题页 ===== */
+#scene.title{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:calc(100dvh - 40px);text-align:center;position:relative;
+}
+.bigmark{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-58%);
+  font-size:min(62vw,300px);line-height:1;font-weight:900;
+  color:rgba(168,38,26,.065);
+  text-shadow:0 0 100px rgba(168,38,26,.28);
+  filter:blur(.6px);
+  pointer-events:none;user-select:none;
+  animation:breathe 7s ease-in-out infinite;
+}
+@keyframes breathe{0%,100%{opacity:.8;transform:translate(-50%,-58%) scale(1)}50%{opacity:1;transform:translate(-50%,-58%) scale(1.035)}}
+.t-main{
+  position:relative;z-index:2;
+  font-size:clamp(46px,14vw,74px);font-weight:900;
+  letter-spacing:.16em;text-indent:.16em;
+  color:#f0e3cb;
+  text-shadow:0 0 34px rgba(168,38,26,.65),0 2px 0 rgba(0,0,0,.6);
+  animation:fadeUp 1.6s ease forwards;opacity:0;
+}
+.t-rule{
+  position:relative;z-index:2;width:120px;height:1px;margin:26px 0 20px;
+  background:linear-gradient(to right,transparent,rgba(168,38,26,.9),transparent);
+  animation:fadeUp 1.6s .3s ease forwards;opacity:0;
+}
+.t-sub{
+  position:relative;z-index:2;font-size:12.5px;letter-spacing:.55em;text-indent:.55em;
+  color:var(--ink-3);
+  animation:fadeUp 1.6s .5s ease forwards;opacity:0;
+}
+.t-tip{
+  position:relative;z-index:2;margin-top:26px;font-size:11px;letter-spacing:.28em;
+  color:rgba(125,112,88,.85);
+  animation:fadeUp 1.6s .7s ease forwards;opacity:0;
+}
+.t-start{
+  position:relative;z-index:2;margin-top:64px;
+  font-family:inherit;font-size:15px;letter-spacing:.5em;text-indent:.5em;
+  color:#f2e5cc;background:transparent;cursor:pointer;
+  border:1px solid rgba(168,38,26,.6);
+  padding:14px 40px;
+  animation:fadeUp 1.6s .8s ease forwards, glow 3.4s 2.4s ease-in-out infinite;
+  opacity:0;
+}
+@keyframes glow{0%,100%{box-shadow:0 0 0 rgba(168,38,26,0)}50%{box-shadow:0 0 26px rgba(168,38,26,.5)}}
+.t-start:active{background:rgba(168,38,26,.2)}
+.t-count{
+  position:relative;z-index:2;margin-top:26px;font-size:11px;letter-spacing:.3em;
+  color:rgba(125,112,88,.6);
+  animation:fadeUp 1.6s 1s ease forwards;opacity:0;
+}
+
+/* ===== 结局 ===== */
+#scene.ending{min-height:calc(100dvh - 120px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.e-tag{font-size:11px;letter-spacing:.55em;color:var(--gold);margin-bottom:16px;text-indent:.55em}
+.e-name{
+  font-size:clamp(40px,11vw,58px);font-weight:900;letter-spacing:.2em;
+  color:#f2e5cc;line-height:1.2;margin:0 0 8px;
+  text-shadow:0 0 40px rgba(168,38,26,.6);
+  animation:eIn 1.8s ease forwards;opacity:0;
+}
+@keyframes eIn{from{opacity:0;letter-spacing:.5em;filter:blur(8px)}to{opacity:1;letter-spacing:.2em;filter:blur(0)}}
+.e-line{width:70px;height:1px;background:rgba(168,38,26,.8);margin:14px 0 30px}
+.e-new{
+  display:inline-block;font-size:10.5px;letter-spacing:.3em;
+  color:var(--blood-3);border:1px solid rgba(168,38,26,.5);
+  padding:3px 9px;margin-bottom:20px;text-indent:.3em;
+}
+.e-countoff{margin-top:36px;font-size:11.5px;letter-spacing:.28em;color:rgba(125,112,88,.8)}
+.e-btn{
+  margin-top:20px;font-family:inherit;font-size:13.5px;letter-spacing:.4em;text-indent:.4em;
+  color:var(--ink-2);background:transparent;border:1px solid rgba(141,117,80,.45);
+  padding:13px 26px;cursor:pointer;transition:.25s;
+}
+.e-btn:active{background:rgba(141,117,80,.18)}
+
+/* ===== 规矩浮层 ===== */
+.overlay{
+  position:fixed;inset:0;z-index:40;
+  background:rgba(3,2,1,.93);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;opacity:0;pointer-events:none;transition:opacity .35s;
+}
+.overlay.show{opacity:1;pointer-events:auto}
+.paper{
+  position:relative;width:100%;max-width:430px;max-height:82dvh;overflow-y:auto;
+  background:linear-gradient(160deg,#171210,#0e0b09 60%,#120d0a);
+  border:1px solid rgba(141,117,80,.3);
+  padding:32px 26px 26px;
+  box-shadow:0 0 80px rgba(0,0,0,.9), inset 0 0 60px rgba(168,38,26,.05);
+  transform:translateY(10px);transition:transform .4s cubic-bezier(.2,.8,.3,1);
+}
+.overlay.show .paper{transform:none}
+.paper::before{
+  content:'';position:absolute;inset:8px;border:1px solid rgba(168,38,26,.16);pointer-events:none;
+}
+.paper h3{
+  margin:0 0 6px;font-size:14px;letter-spacing:.7em;text-indent:.7em;
+  color:#efe2c8;font-weight:600;text-align:center;
+}
+.paper .pt-sub{font-size:10.5px;letter-spacing:.3em;color:var(--ink-3);text-align:center;margin-bottom:24px}
+.paper ol{margin:0;padding:0 0 0 1.4em}
+.paper li{
+  font-size:14px;line-height:1.95;color:var(--ink-2);
+  margin-bottom:13px;padding-left:2px;
+}
+.paper li b{color:#e9d9bd;font-weight:600}
+.paper .sig{
+  margin-top:22px;padding-top:16px;border-top:1px solid rgba(141,117,80,.22);
+  font-size:12px;color:rgba(125,112,88,.85);text-align:center;letter-spacing:.1em;
+}
+.paper .close{
+  display:block;margin:22px auto 0;font-family:inherit;font-size:12px;
+  letter-spacing:.4em;text-indent:.4em;color:var(--ink-3);
+  background:transparent;border:1px solid rgba(141,117,80,.3);
+  padding:10px 24px;cursor:pointer;
+}
+.empty-note{font-size:13px;line-height:2;color:var(--ink-3);text-align:center}
+
+@media (max-width:380px){
+  #scene{padding-left:20px;padding-right:20px}
+  .choice{font-size:14px;padding:13px 15px}
+}
+</style>
+</head>
+<body>
+
+<div id="bg"></div>
+<div id="threads"></div>
+<div id="vig"></div>
+<div id="noise"></div>
+<div id="flash"></div>
+<div id="toast"></div>
+
+<header id="hud" class="hide">
+  <div id="stitchBox">
+    <span class="lbl">线</span>
+    <div id="marks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="hudBtns">
+    <button id="btnRules" aria-label="喜宴规矩">帖</button>
+    <button id="btnSound" aria-label="声音">声</button>
+  </div>
+</header>
+
+<div id="wrap"><main id="scene"></main></div>
+
+<div id="rules" class="overlay">
+  <div class="paper" id="rulesBody"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= 状态 ================= */
+var S = { id:'boot', stitches:0, flags:{}, dead:0 };
+
+var RULES = [
+  '进门先迈<b>左脚</b>，出门先迈<b>右脚</b>，脚不沾门槛。',
+  '堂前三炉香，只点<b>中间</b>那炉。左右两炉，是给「他们」闻的。',
+  '若有人喊你的名字：第一声不要应，第二声不要应，第三声——<b>也不要应</b>。',
+  '若有人递你米：<b>吃一粒，吐两粒</b>。',
+  '见穿红衣的喊「<b>娘娘</b>」，见穿白衣的喊「<b>爹爹</b>」。',
+  '天亮之前，<b>不要照镜子</b>。'
+];
+
+/* ================= 音频 · 一场会响的喜宴 ================= */
+var A={
+  ctx:null, master:null, send:null, ready:false, on:true, running:false,
+  noise:null, airBus:null, droneBus:null,
+  tWhisper:null, tClap:null, tCreak:null, tHeart:null, tBox:null
+};
+
+function initAudio(){
+  if(A.ctx){ unlockAudio(); return; }
+  var Ctx = window.AudioContext || window.webkitAudioContext;
+  if(!Ctx) { soundWarn('这台设备放不出声音'); return; }
+  var ctx;
+  try{ ctx = new Ctx({latencyHint:'interactive'}); }catch(e){ ctx = new Ctx(); }
+  A.ctx = ctx;
+
+  var comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -20; comp.knee.value = 16;
+  comp.ratio.value = 3; comp.attack.value = 0.004; comp.release.value = 0.3;
+  comp.connect(ctx.destination);
+
+  A.master = ctx.createGain();
+  A.master.gain.value = 0.0001;
+  A.master.connect(comp);
+
+  var conv = ctx.createConvolver();
+  conv.buffer = makeIR(ctx, 3.6, 2.0);
+  var wet = ctx.createGain(); wet.gain.value = 0.55;
+  conv.connect(wet); wet.connect(A.master);
+  A.send = conv;
+
+  A.noise = makeNoise(ctx, 4);
+
+  buildAir();          // 干纸的沙沙 + 高处的蜂鸣 + 极低的地鸣
+  A.ready = true;
+
+  unlockAudio();
+  A.master.gain.cancelScheduledValues(ctx.currentTime);
+  A.master.gain.setValueAtTime(0.0001, ctx.currentTime);
+  A.master.gain.linearRampToValueAtTime(A.on?1.0:0, ctx.currentTime+4);
+
+  setTimeout(function(){ chime(0); },600);
+  scheduleWhispers(); scheduleClaps(); scheduleCreaks(); scheduleBox(true); heartLoop();
+}
+
+/* 让音频上下文真的跑起来 */
+function unlockAudio(){
+  if(!A.ctx) return;
+  var c=A.ctx;
+  if(c.state!=='running' && c.resume){
+    var pr=c.resume();
+    if(pr&&pr.then){ pr.then(syncSoundUI).catch(function(){}); }
+  }
+  setTimeout(syncSoundUI,120);
+  setTimeout(syncSoundUI,700);
+}
+function syncSoundUI(){
+  var b=document.getElementById('btnSound');
+  if(!b) return;
+  A.running = !!A.ctx && A.ctx.state==='running';
+  b.classList.toggle('off', !A.on);
+  b.classList.toggle('locked', A.on && !A.running);
+  b.textContent = A.on ? '声' : '静';
+}
+function soundWarn(txt){
+  var el=document.getElementById('toast');
+  if(!el) return;
+  el.textContent=txt;
+  el.classList.add('show');
+  clearTimeout(A._tt);
+  A._tt=setTimeout(function(){ el.classList.remove('show'); },3600);
+}
+
+function makeNoise(ctx, sec){
+  var len=Math.floor(ctx.sampleRate*sec);
+  var buf=ctx.createBuffer(1,len,ctx.sampleRate);
+  var d=buf.getChannelData(0), last=0;
+  for(var i=0;i<len;i++){
+    var n=Math.random()*2-1;
+    last=last*0.5+n*0.5;
+    d[i]=last;
+  }
+  return buf;
+}
+function makeIR(ctx, dur, decay){
+  var rate=ctx.sampleRate, len=Math.floor(rate*dur);
+  var buf=ctx.createBuffer(2,len,rate);
+  for(var c=0;c<2;c++){
+    var d=buf.getChannelData(c), last=0;
+    for(var i=0;i<len;i++){
+      var t=i/len, n=Math.random()*2-1;
+      last=last*0.68+n*0.32;
+      d[i]=last*Math.pow(1-t,decay)*(t<0.002?t/0.002:1);
+    }
+  }
+  return buf;
+}
+function route(node, wet){
+  var g=A.ctx.createGain(); g.gain.value=1;
+  node.connect(g); g.connect(A.master);
+  if(wet>0){
+    var s=A.ctx.createGain(); s.gain.value=wet;
+    g.connect(s); s.connect(A.send);
+  }
+  return g;
+}
+function panner(v){
+  if(!A.ctx.createStereoPanner) return null;
+  var p=A.ctx.createStereoPanner();
+  p.pan.value=v||0;
+  return p;
+}
+
+/* ---------- 空气：干纸、高处蜂鸣、地底 ---------- */
+function buildAir(){
+  var ctx=A.ctx;
+
+  var bus=ctx.createGain(); bus.gain.value=0.0001;
+  route(bus,0.2);
+  A.airBus=bus;
+
+  /* 1. 干纸的沙沙 —— 2.4k 附近，外放能听见 */
+  var ns=ctx.createBufferSource(); ns.buffer=A.noise; ns.loop=true;
+  var bp=ctx.createBiquadFilter(); bp.type='bandpass';
+  bp.frequency.value=2400; bp.Q.value=0.55;
+  var hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=900;
+  var ng=ctx.createGain(); ng.gain.value=0.09;
+  ns.connect(bp); bp.connect(hp); hp.connect(ng); ng.connect(bus);
+  ns.start(0, Math.random()*4);
+  var lfo=ctx.createOscillator(); lfo.frequency.value=0.07;
+  var lg=ctx.createGain(); lg.gain.value=0.045;
+  lfo.connect(lg); lg.connect(ng.gain); lfo.start();
+
+  /* 2. 高处两只几乎同频的哨音，慢慢互相撞 —— 让人后背发紧 */
+  [1180,1183.7,1772].forEach(function(f,i){
+    var o=ctx.createOscillator(); o.type='sine'; o.frequency.value=f;
+    var g=ctx.createGain(); g.gain.value=[0.010,0.010,0.004][i];
+    var m=ctx.createOscillator(); m.frequency.value=0.037+i*0.011;
+    var mg=ctx.createGain(); mg.gain.value=[0.008,0.008,0.003][i];
+    m.connect(mg); mg.connect(g.gain); m.start();
+    o.connect(g); g.connect(bus); o.start();
+  });
+
+  /* 3. 地底 */
+  var lp=ctx.createBiquadFilter(); lp.type='lowpass';
+  lp.frequency.value=240; lp.Q.value=0.7;
+  lp.connect(bus);
+  [[55,0.30,'sine'],[55.4,0.24,'sine'],[82.4,0.10,'sine']].forEach(function(sp,i){
+    var o=ctx.createOscillator(); o.type=sp[2]; o.frequency.value=sp[0];
+    var g=ctx.createGain(); g.gain.value=sp[1];
+    o.connect(g); g.connect(lp); o.start();
+    var lf=ctx.createOscillator(); lf.frequency.value=0.026+i*0.017;
+    var lgg=ctx.createGain(); lgg.gain.value=sp[0]*0.004;
+    lf.connect(lgg); lgg.connect(o.frequency); lf.start();
+  });
+
+  bus.gain.linearRampToValueAtTime(1, ctx.currentTime+6);
+}
+
+/* ---------- 八音盒：有人在外屋摇它 ---------- */
+function chime(offset){
+  if(!A.ready||!A.on) return;
+  var ctx=A.ctx, t0=ctx.currentTime+0.05+(offset||0);
+  var seq=[
+    [1318.5,0],[1174.7,0.66],[1046.5,1.32],[987.8,1.98],
+    [880.0,2.64],[987.8,3.30],[880.0,3.96],[783.99,4.62],
+    [659.25,5.36]
+  ];
+  seq.forEach(function(n){
+    var f=n[0], t=t0+n[1];
+    var o1=ctx.createOscillator(); o1.type='sine'; o1.frequency.value=f;
+    var o2=ctx.createOscillator(); o2.type='sine'; o2.frequency.value=f*2.006;
+    var o3=ctx.createOscillator(); o3.type='triangle'; o3.frequency.value=f*3.01;
+    var g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(0.085,t+0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+1.7);
+    var g2=ctx.createGain(); g2.gain.value=0.20;
+    var g3=ctx.createGain(); g3.gain.value=0.07;
+    o1.connect(g); o2.connect(g2); g2.connect(g); o3.connect(g3); g3.connect(g);
+    route(g,0.5);
+    o1.start(t); o2.start(t); o3.start(t);
+    o1.stop(t+1.9); o2.stop(t+1.9); o3.stop(t+1.9);
+  });
+}
+function scheduleBox(first){
+  clearTimeout(A.tBox);
+  var d = first ? 22000 : 58000 + Math.random()*40000;
+  A.tBox=setTimeout(function(){
+    chime(0);
+    scheduleBox(false);
+  }, d);
+}
+
+/* ---------- 贴耳低语 ---------- */
+function whisper(panValue, gainScale){
+  if(!A.ready||!A.on) return;
+  var ctx=A.ctx, t=ctx.currentTime+0.02;
+  var src=ctx.createBufferSource(); src.buffer=A.noise; src.loop=true;
+
+  var f1=ctx.createBiquadFilter(); f1.type='bandpass'; f1.Q.value=6;
+  f1.frequency.value=760+Math.random()*320;
+  var f2=ctx.createBiquadFilter(); f2.type='bandpass'; f2.Q.value=7.5;
+  f2.frequency.value=1700+Math.random()*800;
+  var g1=ctx.createGain(); g1.gain.value=1.0;
+  var g2=ctx.createGain(); g2.gain.value=0.6;
+
+  var env=ctx.createGain(); env.gain.value=0.0001;
+  src.connect(f1); f1.connect(g1); g1.connect(env);
+  src.connect(f2); f2.connect(g2); g2.connect(env);
+
+  var out=ctx.createGain(); out.gain.value=gainScale||1.1;
+  env.connect(out);
+  var pn=panner(panValue||0);
+  if(pn){ out.connect(pn); route(pn,0.5); } else { route(out,0.5); }
+
+  var n=3+Math.floor(Math.random()*4), tt=t, base=0.13+Math.random()*0.06;
+  for(var i=0;i<n;i++){
+    var dur=0.09+Math.random()*0.16;
+    env.gain.linearRampToValueAtTime(base*(0.7+Math.random()*0.9), tt+dur*0.35);
+    env.gain.linearRampToValueAtTime(0.002, tt+dur);
+    f1.frequency.linearRampToValueAtTime(700+Math.random()*420, tt+dur);
+    f2.frequency.linearRampToValueAtTime(1500+Math.random()*900, tt+dur);
+    tt += dur + 0.02 + Math.random()*0.07;
+  }
+  env.gain.linearRampToValueAtTime(0.0001, tt+0.25);
+  src.start(t, Math.random()*4); src.stop(tt+0.4);
+}
+
+/* ---------- 极近的一声「叫名字」 ---------- */
+function whisperName(){
+  if(!A.ready||!A.on) return;
+  var ctx=A.ctx, t=ctx.currentTime+0.05;
+  var src=ctx.createBufferSource(); src.buffer=A.noise; src.loop=true;
+  var env=ctx.createGain(); env.gain.value=0.0001;
+  [880,1850,2550].forEach(function(fq,i){
+    var f=ctx.createBiquadFilter(); f.type='bandpass';
+    f.Q.value=9; f.frequency.value=fq;
+    var g=ctx.createGain(); g.gain.value=i===0?1:(i===1?0.55:0.35);
+    var o=ctx.createOscillator(); o.frequency.value=5.5+i;
+    var og=ctx.createGain(); og.gain.value=fq*0.04;
+    o.connect(og); og.connect(f.frequency); o.start(t); o.stop(t+3);
+    src.connect(f); f.connect(g); g.connect(env);
+  });
+  var pn=panner(-0.75);
+  env.connect(pn); route(pn,0.6);
+
+  env.gain.linearRampToValueAtTime(0.20,t+0.10);
+  env.gain.linearRampToValueAtTime(0.006,t+0.34);
+  env.gain.linearRampToValueAtTime(0.17,t+0.42);
+  env.gain.linearRampToValueAtTime(0.0001,t+1.15);
+  src.start(t, Math.random()*4); src.stop(t+1.3);
+}
+
+/* ---------- 远处，有小孩拍手 ---------- */
+function oneClap(when, amp){
+  var ctx=A.ctx, t=ctx.currentTime+(when||0);
+  var src=ctx.createBufferSource(); src.buffer=A.noise;
+  var bp=ctx.createBiquadFilter(); bp.type='bandpass';
+  bp.frequency.value=1900+Math.random()*1000; bp.Q.value=1.0;
+  var hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=900;
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(amp||0.22,t+0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.11);
+  src.connect(bp); bp.connect(hp); hp.connect(g);
+  route(g,0.9);
+  src.start(t, Math.random()*3.6); src.stop(t+0.3);
+}
+function clapPair(){
+  if(!A.ready||!A.on) return;
+  oneClap(0,0.26); oneClap(0.19,0.17);
+}
+
+/* ---------- 空屋里的木头 ---------- */
+function creak(){
+  if(!A.ready||!A.on) return;
+  var ctx=A.ctx, t=ctx.currentTime;
+  var o=ctx.createOscillator(); o.type='sawtooth';
+  o.frequency.setValueAtTime(180+Math.random()*120,t);
+  o.frequency.linearRampToValueAtTime(110+Math.random()*60,t+0.9);
+  var bp=ctx.createBiquadFilter(); bp.type='bandpass';
+  bp.frequency.value=900+Math.random()*700; bp.Q.value=5;
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.linearRampToValueAtTime(0.06,t+0.22);
+  g.gain.linearRampToValueAtTime(0.0001,t+1.0);
+  o.connect(bp); bp.connect(g); route(g,0.7);
+  o.start(t); o.stop(t+1.2);
+}
+
+/* ---------- 三下敲门 ---------- */
+function knock3(){
+  if(!A.ready||!A.on) return;
+  var ctx=A.ctx, t0=ctx.currentTime;
+  [0,0.42,0.86].forEach(function(d){
+    var t=t0+d;
+    var o=ctx.createOscillator(); o.type='sine';
+    o.frequency.setValueAtTime(520+Math.random()*80,t);
+    o.frequency.exponentialRampToValueAtTime(300,t+0.14);
+    var g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(0.14,t+0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.28);
+    o.connect(g); route(g,0.55);
+    var body=ctx.createBufferSource(); body.buffer=A.noise;
+    var bp=ctx.createBiquadFilter(); bp.type='bandpass';
+    bp.frequency.value=560+Math.random()*160; bp.Q.value=3.5;
+    var bg=ctx.createGain();
+    bg.gain.setValueAtTime(0.0001,t);
+    bg.gain.exponentialRampToValueAtTime(0.13,t+0.005);
+    bg.gain.exponentialRampToValueAtTime(0.0001,t+0.14);
+    body.connect(bp); bp.connect(bg); route(bg,0.8);
+    o.start(t); o.stop(t+0.4);
+    body.start(t, Math.random()*3.6); body.stop(t+0.2);
+  });
+}
+
+/* ---------- 忽然，一点声音都没有了 ---------- */
+function dropSilence(){
+  if(!A.ready||!A.on) return;
+  var t=A.ctx.currentTime, g=A.master.gain;
+  g.cancelScheduledValues(t); g.setValueAtTime(g.value,t);
+  g.linearRampToValueAtTime(0.03,t+0.35);
+  setTimeout(function(){
+    if(!A.ready||!A.on) return;
+    whisper(Math.random()<0.5?-0.95:0.95,1.3);
+    var t2=A.ctx.currentTime, g2=A.master.gain;
+    g2.cancelScheduledValues(t2); g2.setValueAtTime(g2.value,t2);
+    g2.linearRampToValueAtTime(1.0,t2+1.8);
+  },1400);
+}
+
+/* ---------- 缝一针 ---------- */
+function sfxStitch(){
+  if(!A.ready||!A.on) return;
+  var ctx=A.ctx, t=ctx.currentTime;
+  var c=ctx.createOscillator(); c.type='square'; c.frequency.value=2800;
+  var cg=ctx.createGain();
+  cg.gain.setValueAtTime(0.0001,t);
+  cg.gain.exponentialRampToValueAtTime(0.10,t+0.004);
+  cg.gain.exponentialRampToValueAtTime(0.0001,t+0.045);
+  c.connect(cg); route(cg,0.12);
+  c.start(t); c.stop(t+0.06);
+  var src=ctx.createBufferSource(); src.buffer=A.noise;
+  var bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=3;
+  bp.frequency.setValueAtTime(3200,t+0.03);
+  bp.frequency.exponentialRampToValueAtTime(500,t+0.5);
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(0.0001,t+0.03);
+  g.gain.exponentialRampToValueAtTime(0.16,t+0.07);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.55);
+  src.connect(bp); bp.connect(g); route(g,0.3);
+  src.start(t+0.03, Math.random()*4); src.stop(t+0.7);
+}
+
+/* ---------- 轻响 ---------- */
+function sfxTick(){
+  if(!A.ready||!A.on) return;
+  var ctx=A.ctx, t=ctx.currentTime;
+  var src=ctx.createBufferSource(); src.buffer=A.noise;
+  var bp=ctx.createBiquadFilter(); bp.type='bandpass';
+  bp.frequency.value=2200+Math.random()*1000; bp.Q.value=1.4;
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(0.10,t+0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.07);
+  src.connect(bp); bp.connect(g); route(g,0.2);
+  src.start(t, Math.random()*3.8); src.stop(t+0.1);
+}
+
+/* ---------- 心跳 ---------- */
+function thump(delay, amp){
+  var ctx=A.ctx, t=ctx.currentTime+delay;
+  var o=ctx.createOscillator(); o.type='sine';
+  o.frequency.setValueAtTime(110,t);
+  o.frequency.exponentialRampToValueAtTime(52,t+0.18);
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(0.30*amp,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.30);
+  o.connect(g); route(g,0.1);
+  o.start(t); o.stop(t+0.38);
+}
+function heartLoop(){
+  clearTimeout(A.tHeart);
+  var st = S ? S.stitches : 0;
+  if(A.ready && A.on && st>=2 && !(S.id.indexOf('end_')===0)){
+    thump(0,1); thump(0.30,0.55);
+  }
+  A.tHeart=setTimeout(heartLoop, st>=2 ? Math.max(560,1560-st*150) : 2600);
+}
+
+/* ---------- 钟 ---------- */
+function bell(freq, vol){
+  if(!A.ready||!A.on) return;
+  var ctx=A.ctx, t=ctx.currentTime;
+  var base=(freq||440)/2;
+  [[1,1,2.6],[2.76,0.5,1.7],[5.4,0.3,1.1],[9.3,0.2,0.8]].forEach(function(pp){
+    var o=ctx.createOscillator(); o.type='sine';
+    o.frequency.value=base*pp[0]*(1+(Math.random()-0.5)*0.005);
+    var g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime((vol||0.09)*pp[1],t+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+pp[2]);
+    o.connect(g); route(g,0.6);
+    o.start(t); o.stop(t+pp[2]+0.1);
+  });
+}
+
+/* ---------- 童谣：有人在你旁边哼 ---------- */
+function sfxHum(){
+  if(!A.ready||!A.on) return;
+  var ctx=A.ctx, t=ctx.currentTime+0.2;
+  var notes=[440.0,392.0,349.2,329.6,293.7];
+  var pattern=[0,1,2,1,3,4];
+  pattern.forEach(function(ni,i){
+    var f=notes[ni], st=t+i*0.82;
+    var o=ctx.createOscillator(); o.type='triangle'; o.frequency.value=f;
+    var o2=ctx.createOscillator(); o2.type='sine'; o2.frequency.value=f*2.004;
+    var vib=ctx.createOscillator(); vib.frequency.value=5.1+Math.random();
+    var vg=ctx.createGain(); vg.gain.value=f*0.008;
+    vib.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency);
+    var lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2600;
+    var g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,st);
+    g.gain.exponentialRampToValueAtTime(0.075,st+0.16);
+    g.gain.exponentialRampToValueAtTime(0.0001,st+0.98);
+    o.connect(lp); o2.connect(lp); lp.connect(g); route(g,0.55);
+    o.start(st); o2.start(st); vib.start(st);
+    o.stop(st+1.15); o2.stop(st+1.15); vib.stop(st+1.15);
+  });
+}
+
+/* ---------- 死 ---------- */
+function sfxDread(){
+  if(!A.ready||!A.on) return;
+  var ctx=A.ctx, t=ctx.currentTime;
+  var g0=A.master.gain;
+  g0.cancelScheduledValues(t); g0.setValueAtTime(g0.value,t);
+  g0.linearRampToValueAtTime(0.02,t+0.16);
+  setTimeout(function(){
+    if(!A.ready||!A.on) return;
+    var t2=A.ctx.currentTime, g2=A.master.gain;
+    g2.cancelScheduledValues(t2); g2.setValueAtTime(g2.value,t2);
+    g2.linearRampToValueAtTime(1.0,t2+1.3);
+  },900);
+
+  /* 一记不谐和的尖啸 */
+  [1864,1975,2637].forEach(function(f){
+    var o=ctx.createOscillator(); o.type='sawtooth'; o.frequency.value=f;
+    var bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=f; bp.Q.value=3;
+    var g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t+0.12);
+    g.gain.exponentialRampToValueAtTime(0.045,t+0.2);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.95);
+    o.connect(bp); bp.connect(g); route(g,0.8);
+    o.start(t+0.12); o.stop(t+1.1);
+  });
+
+  var hit=ctx.createBufferSource(); hit.buffer=A.noise;
+  var hp=ctx.createBiquadFilter(); hp.type='lowpass'; hp.frequency.value=1200;
+  var hg=ctx.createGain();
+  hg.gain.setValueAtTime(0.0001,t+0.14);
+  hg.gain.exponentialRampToValueAtTime(0.3,t+0.146);
+  hg.gain.exponentialRampToValueAtTime(0.0001,t+1.0);
+  hit.connect(hp); hp.connect(hg); route(hg,0.85);
+  hit.start(t+0.14, Math.random()*3); hit.stop(t+1.2);
+
+  [61.7,66.0,87.3].forEach(function(f,i){
+    var o=ctx.createOscillator(); o.type='sine'; o.frequency.value=f;
+    var g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t+0.14);
+    g.gain.exponentialRampToValueAtTime(0.09/(i+1),t+0.17);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+2.6);
+    o.connect(g); route(g,0.7);
+    o.start(t+0.14); o.stop(t+2.8);
+  });
+}
+
+/* ---------- 镜面 ---------- */
+function sfxShimmer(){
+  if(!A.ready||!A.on) return;
+  var ctx=A.ctx, t=ctx.currentTime;
+  [1568,1976,2637,3520].forEach(function(f,i){
+    var o=ctx.createOscillator(); o.type='sine';
+    o.frequency.setValueAtTime(f,t);
+    o.frequency.linearRampToValueAtTime(f*1.02,t+1.6);
+    var g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t+i*0.05);
+    g.gain.exponentialRampToValueAtTime(0.05,t+i*0.05+0.09);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.05+1.7);
+    o.connect(g); route(g,0.8);
+    o.start(t+i*0.05); o.stop(t+i*0.05+1.9);
+  });
+}
+
+/* ---------- 环境排程 ---------- */
+function scheduleWhispers(){
+  clearTimeout(A.tWhisper);
+  var base=9000+Math.random()*15000;
+  if(S && S.stitches>=4) base*=0.6;
+  A.tWhisper=setTimeout(function(){
+    whisper(Math.random()<0.5?-0.9:0.9, 1.0+Math.random()*0.5);
+    scheduleWhispers();
+  }, base);
+}
+function scheduleClaps(){
+  clearTimeout(A.tClap);
+  var base=28000+Math.random()*38000;
+  if(S && S.stitches>=3) base*=0.55;
+  A.tClap=setTimeout(function(){ clapPair(); scheduleClaps(); }, base);
+}
+function scheduleCreaks(){
+  clearTimeout(A.tCreak);
+  A.tCreak=setTimeout(function(){
+    var st=S?S.stitches:0, r=Math.random();
+    if(r<0.3){ knock3(); }
+    else if(r>0.84 && st>=2){ dropSilence(); }
+    else { creak(); }
+    scheduleCreaks();
+  }, 14000+Math.random()*24000);
+}
+
+/* ---------- 声音开关 ---------- */
+document.getElementById('btnSound').addEventListener('click',function(e){
+  e.stopPropagation();
+  initAudio();
+  A.on=!A.on;
+  if(A.ctx){
+    unlockAudio();
+    A.master.gain.cancelScheduledValues(A.ctx.currentTime);
+    A.master.gain.setValueAtTime(A.master.gain.value, A.ctx.currentTime);
+    A.master.gain.linearRampToValueAtTime(A.on?1.0:0, A.ctx.currentTime+0.5);
+  }
+  syncSoundUI();
+  if(A.on){
+    sfxTick();
+    setTimeout(function(){
+      if(A.ctx && A.ctx.state!=='running') soundWarn('声音被浏览器拦住了，轻触屏幕任意处再试');
+    },900);
+  }
+});
+
+/* 任何一次触摸都尝试解锁，并反馈状态 */
+['touchstart','touchend','pointerdown','mousedown','click','keydown'].forEach(function(ev){
+  document.addEventListener(ev, function(){ if(A.ctx) unlockAudio(); }, {passive:true});
+});
+document.addEventListener('visibilitychange', function(){
+  if(!document.hidden && A.ctx) unlockAudio();
+});
+
+/* ================= 红线飘落 ================= */
+(function(){
+  var box=document.getElementById('threads');
+  for(var i=0;i<14;i++){
+    var el=document.createElement('i');
+    el.style.left=(Math.random()*100)+'%';
+    el.style.animationDuration=(11+Math.random()*13)+'s';
+    el.style.animationDelay=(-Math.random()*22)+'s';
+    el.style.height=(6+Math.random()*12)+'vh';
+    el.style.opacity=String(0.25+Math.random()*0.5);
+    box.appendChild(el);
+  }
+})();
+
+/* ================= 工具 ================= */
+function $(s){return document.querySelector(s);}
+function flash(intensity){
+  var f=document.getElementById('flash');
+  f.classList.remove('fade'); f.classList.add('on');
+  setTimeout(function(){ f.classList.remove('on'); f.classList.add('fade'); },140);
+}
+function updateHUD(){
+  var marks=document.querySelectorAll('#marks i');
+  for(var i=0;i<marks.length;i++){
+    marks[i].classList.toggle('on', i < S.stitches);
+  }
+  document.body.classList.toggle('heavy', S.stitches>=4);
+}
+function stitch(n){
+  if(S.id.indexOf('end_')===0) return false;
+  S.stitches=Math.min(7,S.stitches+n);
+  updateHUD();
+  var box=document.getElementById('stitchBox');
+  box.classList.remove('hit');
+  void box.offsetWidth;
+  box.classList.add('hit');
+  sfxStitch();
+  flash();
+  if(S.stitches>=7){
+    setTimeout(function(){ if(S.id.indexOf('end_')!==0) go('end_wa'); },1100);
+    return true;
+  }
+  return false;
+}
+
+/* ================= 结局记录 ================= */
+var END_KEY='pijiati_endings_v1';
+var ENDINGS={
+  end_true:{name:'熟', no:'其一'},
+  end_ti:{name:'替', no:'其二'},
+  end_jin:{name:'烬', no:'其三'},
+  end_kong:{name:'空', no:'其四'},
+  end_jia:{name:'嫁', no:'其五'},
+  end_wa:{name:'娃娃', no:'其六'}
+};
+function getFound(){
+  try{ return JSON.parse(localStorage.getItem(END_KEY)||'[]'); }catch(e){ return []; }
+}
+function addFound(id){
+  var arr=getFound();
+  if(arr.indexOf(id)<0){ arr.push(id); }
+  try{ localStorage.setItem(END_KEY,JSON.stringify(arr)); }catch(e){}
+  return arr;
+}
+
+/* ================= 节点 ================= */
+var NODES={
+
+/* ---------- 标题 ---------- */
+boot:{
+  type:'title'
+},
+
+/* ---------- 韵 · 一 ---------- */
+r1:{
+  type:'rhyme', ch:'韵 · 一',
+  lines:['皮嫁衣，衣嫁骨','纯血之缘，驾鹤为喜？'],
+  auto:6600, next:'jiao'
+},
+
+/* ---------- 轿 ---------- */
+jiao:{
+  ch:'一 · 轿',
+  lines:[
+    '你在轿子里醒来。',
+    '不是轿子。是纸糊的。糊得很糙，指头一捅就是一个洞。',
+    '从洞里看出去，天是铅灰的。没有月亮，也没有星。',
+    '轿子在走。抬轿的人不说话，也不喘气。',
+    '轿帘的缝里能看见他们的脚——四双，没有一双沾着地。',
+    '你手里攥着一张红帖。',
+    '帖子上有你的名字。',
+    '新郎那一栏，也是你的名字。'
+  ],
+  choices:[
+    {t:'掀开轿帘', to:'village', sfx:1}
+  ]
+},
+
+/* ---------- 村口 ---------- */
+village:{
+  ch:'二 · 村口',
+  lines:[
+    '轿子落地。没有声音。',
+    '你站在村口。',
+    '路两边立着纸人，一男一女，一男一女，一直排到看不见的地方。',
+    '每一个都画着笑。笑得一模一样。',
+    '路的尽头是一座喜堂。檐下挂着白灯笼，门上贴着红双喜。',
+    '白灯笼里点着红蜡烛。',
+    '门前一张供桌。三柱香，一碗米。',
+    '香是灭的。米是白的。',
+    '米上插着一根针，针眼里穿着红线，一直牵进喜堂里头去。',
+    '门楣上贴着一张红纸，密密麻麻全是字。'
+  ],
+  choices:[
+    {t:'走近，看那张红纸', to:'rules'},
+    {t:'不看。直接进门', to:'door', ghost:true}
+  ]
+},
+
+/* ---------- 规矩帖 ---------- */
+rules:{
+  ch:'二 · 村口',
+  lines:[
+    ['红纸上的字是反的。','dim'],
+    ['你退后一步，低头看脚下那洼水——','dim'],
+    ['水里的倒影，是正的。','dim'],
+    ['——「喜 宴 规 矩」——','mark'],
+    ['一、进门先迈左脚，出门先迈右脚，脚不沾门槛。','dim'],
+    ['二、堂前三炉香，只点中间那炉。左右两炉，是给「他们」闻的。','dim'],
+    ['三、若有人喊你的名字：第一声不要应，第二声不要应，第三声——也不要应。','dim'],
+    ['四、若有人递你米：吃一粒，吐两粒。','dim'],
+    ['五、见穿红衣的喊「娘娘」，见穿白衣的喊「爹爹」。','dim'],
+    ['六、天亮之前，不要照镜子。','dim'],
+    ['落款处画着一只手。','say'],
+    ['五根指头，六条纹。','say']
+  ],
+  onEnter:function(){ S.flags.rulesKnown=true; },
+  choices:[
+    {t:'记住这六条。走到门前', to:'door'}
+  ]
+},
+
+/* ---------- 门前抉择 ---------- */
+door:{
+  ch:'二 · 门前',
+  lines:function(){
+    var l=[
+      '你走到门前。',
+      '门槛很高。木头黑得发亮，中间有一道缝，缝里塞满了头发。',
+      '三炉香在你左手边，一字排开。'
+    ];
+    if(!S.flags.rulesKnown) l.push(['你没看过门上那张纸。','dim']);
+    return l;
+  },
+  choices:[
+    {t:'迈左脚，跨过去。只点中间那一炉香', to:'calling'},
+    {t:'迈右脚，跨过去', to:'death_threshold', fx:function(){ stitch(2); }},
+    {t:'三炉都点上。礼多人不怪', to:'calling', fx:function(){ S.flags.allIncense=true; stitch(2); }},
+    {t:'先抓一把米揣进袖子，再迈左脚进门', to:'calling', fx:function(){ S.flags.hasRice=true; }}
+  ]
+},
+
+/* ---------- 死 · 门槛 ---------- */
+death_threshold:{
+  type:'death', ch:'死 · 门槛', revive:'door',
+  lines:[
+    '你的右脚先落了地。',
+    '门槛不是木头。',
+    '是牙。',
+    '它咬住你的踝骨，往上一合——',
+    '你听见很细的一声。像有人在很近的地方缝东西。一针。一针。',
+    '你想喊。',
+    '从嘴里出来的是棉花。'
+  ]
+},
+
+/* ---------- 喊名字 ---------- */
+calling:{
+  ch:'三 · 门槛之后',
+  lines:[
+    '你跨过门槛。',
+    '堂里很暗。蜡烛在很高的地方，光落不下来。',
+    '你往里走。',
+    '有人叫你的名字。',
+    ['第一声。很轻，像从很远的地方传来，带着回音。','dim'],
+    '你停下脚。',
+    ['第二声。近了。就在你左耳边。','dim'],
+    '你能听见呼吸。是热的。',
+    ['第三声——','mark']
+  ],
+  onEnter:function(){ setTimeout(whisperName,700); },
+  choices:[
+    {t:'不应。低着头，继续往里走', to:'greet'},
+    {t:'应一声：「嗳。」', to:'death_answer', fx:function(){ stitch(2); }},
+    {t:'回头，看看是谁在叫', to:'death_look', fx:function(){ stitch(2); }}
+  ]
+},
+
+death_answer:{
+  type:'death', ch:'死 · 应', revive:'calling',
+  lines:[
+    '「嗳。」',
+    '你听见自己答应了。',
+    '声音出去，撞在墙上。回来的时候，已经不是你的了。',
+    '它变得很细，很高，像一个孩子在学说话。',
+    '然后满堂的纸人，一起转过头来。',
+    ['「嗳。」','say'],
+    ['「嗳。」','say'],
+    ['「嗳。」','say'],
+    '它们在学你。',
+    '一直学。学到你忘了自己原来是怎么说话的。'
+  ]
+},
+
+death_look:{
+  type:'death', ch:'死 · 回头', revive:'calling',
+  lines:[
+    '你回过头。',
+    '身后没有人。',
+    '只有一扇门。门上贴着一张红纸，红纸上写着你的名字。',
+    '名字底下，画着一个圈。',
+    '圈里是一个背影。',
+    ['那个背影，正在回过头来。','mark']
+  ]
+},
+
+/* ---------- 喊人 ---------- */
+greet:{
+  ch:'三 · 堂上',
+  lines:[
+    '堂很大。空得很。',
+    '正上方坐着两个人。一个穿红衣，一个穿白衣。',
+    '两张脸都是白纸，纸上画了眉眼——画得很仔细，仔细到不像人画的。',
+    '他们慢慢转过头，看你。',
+    '风穿堂而过，纸脸「哗」地响了一下，又静了。',
+    ['喜娘在你身后，声音压得很低：','dim'],
+    ['「喊人。」','say'],
+    ['「穿红的喊娘娘，穿白的喊爹爹。喊错了——」','say'],
+    ['「喊错了，你就跟他们一样，是纸糊的。」','say']
+  ],
+  choices:[
+    {t:'对红衣喊「娘娘」，对白衣喊「爹爹」', to:'hall'},
+    {t:'对红衣喊「爹爹」，对白衣喊「娘娘」', to:'death_wrong', fx:function(){ stitch(2); }},
+    {t:'不喊。什么也不喊，直接走过去', to:'hall', fx:function(){ S.flags.silent=true; stitch(1); }}
+  ]
+},
+
+death_wrong:{
+  type:'death', ch:'死 · 喊错', revive:'greet',
+  lines:[
+    '「爹爹。」你对着红衣说。',
+    '红衣没动。',
+    '白衣动了。',
+    '它把那张白纸脸慢慢转过来，纸上画的嘴，一点一点咧开——',
+    ['「错了。」它说。','say'],
+    ['「错了，是要重画的。」','say'],
+    '你感觉脸皮被人从额头揭起了一角。',
+    ['很轻。像揭一张湿了的纸。','dim']
+  ]
+},
+
+/* ---------- 喜堂 ---------- */
+hall:{
+  ch:'三 · 喜堂',
+  lines:function(){
+    var l=[
+      '喜娘从柱子后头转出来，穿一身暗红，手里捏着一根很长的针。',
+      '她笑：「来了。吉时快到了。拜堂吧。」',
+      '供桌上三柱香，一碗米。',
+      '香是燃着的。米是熟的，还冒着热气。'
+    ];
+    if(S.flags.allIncense) l.push(['你点的三炉香，把堂上那两缕香气也引下来了。','mark']);
+    if(S.flags.silent) l.push(['两个纸人还在看你。你没喊他们，他们记着。','dim']);
+    l.push(['她念：「一拜天地，二拜高堂，夫妻对拜——三拜之后，你就是我们家的人了。」','say']);
+    l.push('你转过身。');
+    l.push('身后的门板上，有指甲刻的字，木屑还是新的：');
+    l.push(['「不要拜第三拜。第三拜，是缝嘴。」','mark']);
+    return l;
+  },
+  choices:[
+    {t:'拜三拜。照她说的做', to:'death_sew', fx:function(){ stitch(2); }},
+    {t:'只拜两拜，第三拜时退后一步', to:'pass'},
+    {t:'二拜高堂时，抬头看一眼', to:'look'},
+    {t:'不拜。转身就跑', to:'death_pull', fx:function(){ stitch(2); }}
+  ]
+},
+
+/* ---------- 抬头 ---------- */
+look:{
+  ch:'三 · 喜堂',
+  lines:[
+    '二拜高堂。你弯腰，眼睛往上翻。',
+    '红纸画的眼睛看着你。',
+    '白纸画的眼睛看着你。',
+    '可你看见的不是他们的脸。',
+    '是他们背后——',
+    '他们背后坐着两个人。',
+    '一个是你。',
+    '另一个也是你。',
+    ['两个你都穿着红衣，都在笑。','dim'],
+    ['两个你都在数你身上的线头。','dim'],
+    ['「数到七，」他们一起说，声音很轻快，「就缝好了。」','mark']
+  ],
+  onEnter:function(){ stitch(1); },
+  choices:[
+    {t:'直起腰。装作什么都没看见', to:'hall2'}
+  ]
+},
+
+hall2:{
+  ch:'三 · 喜堂',
+  lines:function(){
+    var l=[
+      '你直起腰。',
+      '喜娘还在念。念到「夫妻对拜」就停住了，等着你。',
+      '针尖上挂着一小截线，垂着，一晃一晃。'
+    ];
+    if(S.flags.hasRice) l.push(['袖子里那把生米，硌着你的手肘。','dim']);
+    return l;
+  },
+  choices:[
+    {t:'拜三拜', to:'death_sew', fx:function(){ stitch(2); }},
+    {t:'只拜两拜，第三拜时退后一步', to:'pass'},
+    {t:'不拜。转身就跑', to:'death_pull', fx:function(){ stitch(2); }}
+  ]
+},
+
+/* ---------- 死 · 缝嘴 ---------- */
+death_sew:{
+  type:'death', ch:'死 · 缝嘴', revive:'hall',
+  lines:[
+    '你拜下去了。第三拜。',
+    '额头还没碰到地，你就知道不对——',
+    '嘴上有东西收紧了。',
+    '是线。从嘴角进去，从腮里出来。一针。一针。',
+    '你想说话。线把话缝在了里面，缝得整整齐齐。',
+    ['喜娘在你头顶上笑：「好孩子。不疼的。缝好了就不疼了。」','say']
+  ]
+},
+
+/* ---------- 死 · 拽 ---------- */
+death_pull:{
+  type:'death', ch:'死 · 拽', revive:'hall',
+  lines:[
+    '你转身就跑。',
+    '门槛在等你。它比刚才高了一寸。',
+    '脚下绊了一下。',
+    '不是石头。是红线。满地的红线，从供桌底下牵出来，一根一根，全系在你脚踝上。',
+    '红线一收。',
+    '你听见堂上那两个纸人，同时轻轻笑了一声。'
+  ]
+},
+
+/* ---------- 过 ---------- */
+pass:{
+  ch:'三 · 喜堂',
+  lines:[
+    '你只拜了两拜。',
+    '第三拜时，你退了半步。',
+    '喜娘的嘴还张着。「夫妻对拜」四个字悬在半空。',
+    '她那张脸僵了一下——不是纸，是真的脸。僵了。',
+    ['「……不拜？」她的声音低下去，「不拜，就缝不上。」','say'],
+    ['她把针在袖子上蹭了蹭。','dim'],
+    ['「缝不上，你就还是你。」','say'],
+    ['「那也行。」','say'],
+    '她转身，往堂后头走。',
+    ['「进来吧。衣裳在里头。穿好了，一样是我们家的人。」','say']
+  ],
+  choices:[
+    {t:'跟上去', to:'r2', sfx:1}
+  ]
+},
+
+/* ---------- 韵 · 二 ---------- */
+r2:{
+  type:'rhyme', ch:'韵 · 二',
+  lines:[
+    '生出胖娃娃，人何人，鬼何鬼？',
+    '分不清，分不清',
+    '或假或真铆一定',
+    '一关一皮一尸骨',
+    '缝不清，缝不清',
+    '生出个胖娃娃！'
+  ],
+  auto:8600, next:'bridal'
+},
+
+/* ---------- 洞房 ---------- */
+bridal:{
+  ch:'四 · 洞房',
+  lines:[
+    '喜娘把你推进一间屋子。门在身后自己合上，没有声音。',
+    '屋里点着一支红烛。烛泪堆得像座小山，堆到桌上，堆到地上。',
+    '墙上挂着一件嫁衣。',
+    '红得发黑。你凑近看——不是绸子。',
+    ['是皮。','mark'],
+    ['缝线是头发。一根接一根，接得极仔细。','dim'],
+    '领口是空的，像一个等着人钻进去的洞。',
+    '梳妆台上有一面铜镜，蒙着红布。',
+    '红布底下，有东西在动。',
+    ['喜娘的声音从门缝里挤进来：「鸡叫之前，把嫁衣穿好。穿好了，天就亮了。」','say']
+  ],
+  choices:[
+    {t:'把嫁衣取下来，穿上', to:'end_jia'},
+    {t:'掀开红布，看那面镜子', to:'mirror'},
+    {t:'先低头看看自己身上穿的是什么', to:'self'}
+  ]
+},
+
+/* ---------- 看自己 ---------- */
+self:{
+  ch:'四 · 洞房',
+  lines:[
+    '你低头看自己的衣服。',
+    '红色的。你一直以为那是你自己出门时穿的那件。',
+    '你捏起衣角，搓了搓。',
+    ['沙沙响。','dim'],
+    ['是纸。','mark'],
+    '你顺着领口摸上去，摸到一圈很细的线脚。',
+    '缝得很密。缝得很仔细。',
+    ['——有人在你睡着的时候，给你缝了这一身。','dim']
+  ],
+  choices:[
+    {t:'手有点抖。抬头看墙上那件', to:'bridal2'}
+  ]
+},
+
+/* ---------- 镜 ---------- */
+mirror:{
+  ch:'四 · 洞房',
+  lines:[
+    '你掀开红布。',
+    '镜子里有一个人。',
+    '穿着红嫁衣，脸是一张白纸，纸上画着眉眼。',
+    '那张脸，画得跟你一模一样。',
+    '他（她？）抬起手，在镜面上的雾气里写字。',
+    '字是反的。你在心里把它翻过来：',
+    ['「脱，不是穿。」','mark'],
+    '写完，雾气散了。',
+    '镜子里的人还在。还看着你。',
+    '不动了。'
+  ],
+  onEnter:function(){ S.flags.sawMirror=true; sfxShimmer(); stitch(2); },
+  choices:[
+    {t:'把那句话记在心里', to:'bridal2'}
+  ]
+},
+
+bridal2:{
+  ch:'四 · 洞房',
+  lines:function(){
+    var l=[
+      '烛火矮了一截。',
+      '嫁衣还挂在墙上。领口那个洞，好像比刚才大了一点。'
+    ];
+    if(S.flags.sawMirror){
+      l.push(['那句话还在你脑子里转：脱，不是穿。','mark']);
+    } else {
+      l.push(['红布下的镜子，安安静静的。','dim']);
+    }
+    if(S.flags.hasRice){
+      l.push(['袖子里那把生米，硌着你的手肘。','dim']);
+    }
+    return l;
+  },
+  choices:[
+    {t:'把墙上的嫁衣穿上', to:'end_jia'},
+    {t:'把身上这件脱下来', to:'strip'},
+    {t:'抄起烛台，把镜子砸了', to:'death_mirror', fx:function(){ stitch(2); }}
+  ]
+},
+
+/* ---------- 死 · 裂 ---------- */
+death_mirror:{
+  type:'death', ch:'死 · 裂', revive:'bridal',
+  lines:[
+    '你抄起烛台，砸在镜面上。',
+    '铜镜没碎。',
+    '镜子里的那张纸脸，裂了。',
+    '裂纹从额头一直裂到下巴，把那个笑劈成两半。',
+    ['一半在笑。一半在哭。','dim'],
+    '屋里的红烛，同时灭了。',
+    '黑里有很多只手。它们摸你的脸，摸得很温柔，一边摸一边说：',
+    ['「别急，别急。脸还没画好。」','say']
+  ]
+},
+
+/* ---------- 脱 ---------- */
+strip:{
+  ch:'四 · 洞房',
+  lines:[
+    '你伸手，捏住自己身上那件纸衣的领口。',
+    '往下一扯。',
+    '没有声音。它贴得太紧了。扯下来的时候，带走了薄薄的一层东西。',
+    ['你没敢低头看那是什么。','dim'],
+    '纸衣落在地上。',
+    '它没有摊平。',
+    ['它鼓起来。','mark'],
+    ['鼓成一个孩子的形状。','mark']
+  ],
+  choices:[
+    {t:'退后一步', to:'r3', sfx:1}
+  ]
+},
+
+/* ---------- 韵 · 三 ---------- */
+r3:{
+  type:'rhyme', ch:'韵 · 三',
+  lines:[
+    '纸作媒，骨作轿，纯血一诺，驾鹤不老？',
+    '喊爹爹，喊娘娘，堂前烛泪不认光？'
+  ],
+  auto:7400, next:'out'
+},
+
+/* ---------- 出屋 ---------- */
+out:{
+  ch:'五 · 天亮之前',
+  lines:function(){
+    var l=[
+      '你从屋里出来。',
+      '堂上那两个人还在。红纸脸，白纸脸。',
+      '喜娘不见了。',
+      '供桌上三柱香，烧到了底。',
+      '那碗米，还是热的。',
+      ['天边翻出一点白。','dim'],
+      '门口站着一个小小的影子。',
+      '背对着你，一下一下地拍手。'
+    ];
+    if(S.flags.hasRice) l.push(['你摸出袖子里那把生米。它也是热的。','dim']);
+    return l;
+  },
+  choices:[
+    {t:'走近那个影子', to:'r4', sfx:1}
+  ]
+},
+
+/* ---------- 韵 · 四 ---------- */
+r4:{
+  type:'rhyme', ch:'韵 · 四',
+  lines:[
+    '铆不定，铆不定',
+    '一关一皮一旧裳',
+    '缝到亮，缝到亮',
+    '怀里还是胖娃娃！'
+  ],
+  auto:7400, next:'final'
+},
+
+/* ---------- 终局 ---------- */
+final:{
+  ch:'五 · 天亮之前',
+  lines:[
+    '是那个胖娃娃。',
+    '它不回头，只是拍手。',
+    '一下。一下。',
+    '像在数什么。',
+    '你手里还剩一根针。针眼里穿着红线，一直牵到你肚子里去。',
+    ['外头有鸡叫了。第一声。','dim'],
+    ['供桌上三柱香，一碗米。','mark'],
+    ['或生或熟，不得知。','mark']
+  ],
+  choices:[
+    {t:'端起那碗米，坐下来，一粒一粒地嚼', to:'end_true'},
+    {t:'把三柱香重新点上，在堂上坐下来，等天亮', to:'end_ti'},
+    {t:'抱起那个胖娃娃，塞进墙上那件空嫁衣里，自己走', to:'end_kong'},
+    {t:'掀翻供桌，把红烛推到帘子上', to:'end_jin'}
+  ]
+},
+
+/* ================= 结局 ================= */
+end_true:{
+  type:'ending', ch:'结局 · 其一',
+  quote:['三柱香，一碗米','或生或熟不得知，不得知！！！'],
+  lines:function(){
+    var l=[
+      '你端起那碗米。'
+    ];
+    if(S.flags.hasRice){
+      l.push(['你想起袖子里还揣着一把，是进门时抓的。','dim']);
+      l.push('你把它倒进碗里。');
+      l.push(['生米落在熟米上。混在一起。','mark']);
+      l.push(['再也分不清了。','mark']);
+    }
+    l.push('米是热的。你不知道它是生的，还是熟的。');
+    l.push('你一粒一粒地嚼。');
+    l.push(['嚼到第三口，嘴里发甜。','dim']);
+    l.push('嚼到第七口，你听见「啪」的一声。');
+    l.push(['是线断了。','mark']);
+    l.push('天亮的时候，喜堂空了。纸人塌在地上，像被雨泡过的旧报纸。');
+    l.push('你走出村口，手里还攥着一把没嚼完的米。');
+    l.push(['后来的事很平常。你回了家，上班，结婚，有了孩子。','dim']);
+    l.push('只是你指甲缝里总有红线头。剪了还长。');
+    l.push('孩子三岁那年，指着你的手问：');
+    l.push(['「你手里为什么一直拿着针？」','say']);
+    l.push('你低头。');
+    l.push('手里是一根针。针眼里穿着红线，另一头埋在你自己的手腕里。');
+    l.push(['你不疼。','mark']);
+    l.push(['你从来没疼过。','mark']);
+    return l;
+  }
+},
+
+end_ti:{
+  type:'ending', ch:'结局 · 其二',
+  lines:[
+    '你把三柱香重新点上，在堂上坐下来，等天亮。',
+    '香烧得很慢。',
+    '你听见外头有鸡叫。一声。两声。',
+    '天亮的时候，你站起来，往外走。',
+    '走到门口，你回头看了一眼。',
+    '堂上坐着一个人。',
+    '穿着你的衣服，低着头，脸是一张白纸。',
+    ['纸上还没画眉眼。','dim'],
+    '你走出村口，走上那条土路。',
+    '路两边站着两排纸人，一男一女，一男一女，一直排到看不见的地方。',
+    '每一个都画着笑。笑得一模一样。',
+    '你在第一个位置站好了，手里捏着一张红帖，等着。',
+    ['你听见很远的地方，有人在唱：','dim'],
+    ['「纸作媒，骨作轿，纯血一诺，驾鹤不老——」','mark']
+  ]
+},
+
+end_kong:{
+  type:'ending', ch:'结局 · 其四',
+  lines:[
+    '你把那个胖娃娃抱起来。',
+    '很轻。像抱着一把干草。',
+    '它不拍手了，回过头看你——',
+    '脸上没有五官。只有一个非常小的、正在缝合的口子。',
+    '你把它塞进墙上那件嫁衣里。',
+    ['嫁衣自己合上了。合得很服帖。','dim'],
+    '天亮了。你走出喜堂，走出村口。什么都没有拦你。',
+    ['只是你怀里一直是空的。','mark'],
+    '你抱着什么，都像抱着一把干草。',
+    ['后来你有了一个孩子。','dim'],
+    '孩子生下来不哭，只是拍手。',
+    '一下。一下。',
+    ['像在数什么。','mark']
+  ]
+},
+
+end_jin:{
+  type:'ending', ch:'结局 · 其三',
+  lines:[
+    '你掀翻供桌，把红烛推到帘子上。',
+    '火起来得很快。纸糊的东西烧起来都快。',
+    '两排纸人一个一个弯下腰，像在行礼。',
+    '堂上那两张纸脸，烧的时候发出了很轻的一声：',
+    ['「……欸。」','say'],
+    '你跑出去。跑出村口，跑上土路，一直跑到天亮。',
+    '天亮了你回头看。',
+    ['什么都没有。一片平地。','dim'],
+    '你在路边坐下，伸手擦脸。',
+    '指甲缝里全是红线头。',
+    '你把手放在耳边听了听。',
+    '很远的地方，有小孩在拍手。',
+    ['一下。一下。','mark']
+  ]
+},
+
+end_jia:{
+  type:'ending', ch:'结局 · 其五',
+  lines:[
+    '你把嫁衣取下来，套在身上。',
+    '很合身。像量身做的。像本来就是你的。',
+    '皮贴在皮上，自己收紧了线。',
+    '头发缝的线，一根一根钻进你的皮肤里去。',
+    ['一点也不疼。','mark'],
+    '镜子里，你笑了一下。',
+    ['那个笑，画得很仔细。','dim'],
+    '第二天，皮家坳又发出去一张红帖。',
+    '帖子上写着一个你不认识的名字。',
+    '新郎那一栏，也是那个名字。'
+  ]
+},
+
+end_wa:{
+  type:'ending', ch:'结局 · 其六',
+  lines:[
+    '第七针。',
+    '你甚至没觉得疼。',
+    '你只是矮下去了，软下去了，圆起来了。',
+    '有人把你抱起来，放在一只碗里。',
+    '碗里的米是热的。',
+    '你坐着，背对着门。',
+    ['你开始拍手。','mark'],
+    ['一下。一下。','mark'],
+    '有人在很远的地方唱：',
+    ['「生出个胖娃娃！人何人，鬼何鬼？」','say'],
+    ['「分不清，分不清——」','say']
+  ]
+}
+
+};
+
+/* ================= 渲染 ================= */
+var sceneEl=document.getElementById('scene');
+var wrapEl=document.getElementById('wrap');
+var choiceTimer=null;
+var revealDone=true;
+var rhymeNext=null;
+var rhymeTapDone=false;
+
+function clearTimers(){ if(choiceTimer){ clearTimeout(choiceTimer); choiceTimer=null; } }
+
+function finishRhyme(){
+  clearTimers();
+  var nx=rhymeNext; rhymeNext=null; rhymeTapDone=false;
+  if(nx) go(nx);
+}
+
+function showTitle(){
+  var found=getFound().length;
+  sceneEl.className='scene title';
+  sceneEl.innerHTML=
+    '<div class="bigmark">囍</div>'+
+    '<div class="t-main">皮嫁衣</div>'+
+    '<div class="t-rule"></div>'+
+    '<div class="t-sub">一则喜宴上的规矩</div>'+
+    '<div class="t-tip">戴好耳机 · 音量调到一半以上</div>'+
+    '<button class="t-start" id="btnStart">赴　宴</button>'+
+    (found>0?'<div class="t-count">已拾得 '+found+' / 6 个结局</div>':'');
+  document.getElementById('hud').classList.add('hide');
+  var st=document.getElementById('btnStart');
+  st.addEventListener('click',function(){
+    initAudio();
+    unlockAudio();
+    bell(196,0.10);
+    setTimeout(function(){ creak(); },900);
+    setTimeout(function(){
+      if(A.on && A.ctx && A.ctx.state!=='running'){
+        soundWarn('声音没启动 · 请把手机静音键关掉，再轻触屏幕');
+      }
+    },1500);
+    go('r1');
+  });
+}
+
+function showRhyme(n){
+  clearTimers();
+  revealDone=false;
+  document.getElementById('hud').classList.remove('hide');
+  sceneEl.className='scene rhyme';
+  sfxHum();
+  var html='<div class="ch">'+(n.ch||'')+'</div>';
+  sceneEl.innerHTML=html;
+  var lines=n.lines||[];
+  lines.forEach(function(t,i){
+    var p=document.createElement('p');
+    p.className='rl'+(i===lines.length-1?' hot':'');
+    p.textContent=t;
+    p.style.animationDelay=(300+i*520)+'ms';
+    sceneEl.appendChild(p);
+  });
+  var total=300+lines.length*520+900;
+  var hint=document.createElement('div');
+  hint.className='hint';
+  hint.textContent='轻触，继续';
+  hint.style.animationDelay=(300+lines.length*520+300)+'ms';
+  hint.style.animationFillMode='both';
+  sceneEl.appendChild(hint);
+  rhymeNext=n.next||null;
+  rhymeTapDone=false;
+  choiceTimer=setTimeout(finishRhyme, n.auto||total);
+}
+
+function showNode(n){
+  clearTimers();
+  revealDone=false;
+  document.getElementById('hud').classList.remove('hide');
+  sceneEl.className='scene';
+  sceneEl.innerHTML='';
+  wrapEl.scrollTop=0;
+  if(n.type==='death') sfxDread();
+
+  if(n.ch){
+    var ch=document.createElement('div');
+    ch.className='ch'; ch.textContent=n.ch;
+    sceneEl.appendChild(ch);
+  }
+
+  var raw = (typeof n.lines==='function') ? n.lines() : (n.lines||[]);
+  var items = raw.map(function(l){
+    if(typeof l==='string') return {t:l,c:''};
+    return {t:l[0], c:l[1]||''};
+  });
+
+  items.forEach(function(it,i){
+    var p=document.createElement('p');
+    p.className='ln '+(it.c==='mark'?'mark':it.c==='say'?'say':it.c==='dim'?'dim':'');
+    p.textContent=it.t;
+    p.style.animationDelay=(i*230)+'ms';
+    sceneEl.appendChild(p);
+  });
+
+  var box=document.createElement('div');
+  box.id='choices';
+  sceneEl.appendChild(box);
+
+  var delay = items.length*230 + 260;
+
+  function buildChoices(){
+    box.innerHTML='';
+    var cs=n.choices||[];
+    if(n.type==='death'){
+      var d=document.createElement('button');
+      d.className='choice';
+      d.innerHTML='<span>再睁一次眼</span>';
+      d.addEventListener('click',function(){ sfxTick(); bell(220,0.05); go(n.revive||'village'); });
+      box.appendChild(d);
+      var h=document.createElement('div');
+      h.className='hint';
+      h.textContent='线，又收紧了一寸';
+      box.appendChild(h);
+      box.classList.add('show');
+      return;
+    }
+    cs.forEach(function(c,idx){
+      var b=document.createElement('button');
+      b.className='choice'+(c.ghost?' ghost':'');
+      b.innerHTML='<span>'+c.t+'</span>';
+      b.addEventListener('click',function(){
+        if(c.sfx){ sfxTick(); bell(392,0.028); }
+        else sfxTick();
+        if(c.fx) c.fx();
+        go(c.to);
+      });
+      box.appendChild(b);
+    });
+    if(cs.length){
+      var h=document.createElement('div');
+      h.className='hint'; h.textContent='';
+      box.appendChild(h);
+    }
+    box.classList.add('show');
+  }
+
+  choiceTimer=setTimeout(function(){
+    if(S.id.indexOf('end_')===0) return;
+    revealDone=true;
+    buildChoices();
+  }, delay);
+}
+
+function showEnding(n){
+  clearTimers();
+  bell(150,0.16);
+  setTimeout(function(){ bell(112,0.10); },2100);
+  document.getElementById('hud').classList.add('hide');
+  var already=getFound().indexOf(S.id)>=0;
+  var arr=addFound(S.id);
+  var meta=ENDINGS[S.id]||{name:'—',no:''};
+
+  sceneEl.className='scene ending';
+  var html='';
+  html+='<div class="e-tag">'+(n.ch||'')+'</div>';
+  html+='<h1 class="e-name">'+meta.name+'</h1>';
+  html+='<div class="e-line"></div>';
+  if(!already) html+='<div class="e-new">新的一条</div>';
+
+  sceneEl.innerHTML=html;
+
+  var i=0;
+  function pushLine(text,cls){
+    var p=document.createElement('p');
+    p.className='ln '+(cls||'');
+    p.textContent=text;
+    p.style.animationDelay=(i*250)+'ms';
+    i++;
+    sceneEl.appendChild(p);
+  }
+
+  if(n.quote){
+    n.quote.forEach(function(t){
+      var p=document.createElement('p');
+      p.className='ln mark';
+      p.textContent=t;
+      p.style.animationDelay=(i*300)+'ms';
+      p.style.letterSpacing='.14em';
+      i++;
+      sceneEl.appendChild(p);
+    });
+    var sp=document.createElement('p');
+    sp.className='ln dim'; sp.textContent='　'; sp.style.animationDelay=(i*300)+'ms'; i++;
+    sceneEl.appendChild(sp);
+  }
+
+  var rawE = (typeof n.lines==='function') ? (n.lines()||[]) : (n.lines||[]);
+  rawE.forEach(function(l){
+    if(typeof l==='string') pushLine(l,'');
+    else pushLine(l[0], l[1]==='mark'?'mark':l[1]==='say'?'say':'dim');
+  });
+
+  setTimeout(function(){
+    var co=document.createElement('div');
+    co.className='e-countoff';
+    co.textContent='已拾得 '+arr.length+' / 6 个结局';
+    sceneEl.appendChild(co);
+
+    var b=document.createElement('button');
+    b.className='e-btn';
+    b.textContent='再赴一次宴';
+    b.addEventListener('click',function(){
+      S.stitches=0; S.flags={}; S.dead=0;
+      updateHUD(); sfxTick(); bell(196,0.06); go('boot');
+    });
+    sceneEl.appendChild(b);
+  }, Math.max(1200, i*250+200));
+}
+
+function go(id){
+  clearTimers();
+  rhymeNext=null;
+  sceneEl.classList.add('out');
+  setTimeout(function(){
+    S.id=id;
+    var n=NODES[id];
+    if(!n){ sceneEl.classList.remove('out'); return; }
+    if(n.onEnter) n.onEnter();
+    document.getElementById('rules').classList.remove('show');
+    if(n.type==='title'){ showTitle(); }
+    else if(n.type==='rhyme'){ showRhyme(n); }
+    else if(n.type==='ending'){ showEnding(n); }
+    else { showNode(n); }
+    sceneEl.classList.remove('out');
+    wrapEl.scrollTop=0;
+  },240);
+}
+
+/* 点击正文：加速展开 / 跳过童谣 */
+wrapEl.addEventListener('click',function(e){
+  if(e.target.closest('.choice')||e.target.closest('button')) return;
+  if(rhymeNext){
+    var pending=false;
+    var rls=sceneEl.querySelectorAll('.rl');
+    for(var j=0;j<rls.length;j++){
+      if(rls[j].style.animationDelay!=='0ms'){ rls[j].style.animationDelay='0ms'; pending=true; }
+    }
+    if(!rhymeTapDone){
+      rhymeTapDone=true;
+      clearTimers();
+      choiceTimer=setTimeout(finishRhyme,1700);
+      return;
+    }
+    finishRhyme();
+    return;
+  }
+  if(revealDone) return;
+  var lns=sceneEl.querySelectorAll('.ln');
+  for(var i=0;i<lns.length;i++){ lns[i].style.animationDelay='0ms'; }
+});
+
+/* ================= 规矩浮层 ================= */
+function openRules(){
+  var body=document.getElementById('rulesBody');
+  if(S.flags.rulesKnown){
+    var ol='<ol>';
+    RULES.forEach(function(r){ ol+='<li>'+r+'</li>'; });
+    ol+='</ol>';
+    body.innerHTML=
+      '<h3>喜宴规矩</h3>'+
+      '<div class="pt-sub">水里的倒影，才是正的</div>'+
+      ol+
+      '<div class="sig">落款处画着一只手。<br>五根指头，六条纹。</div>'+
+      '<button class="close" id="btnCloseRules">收　起</button>';
+  } else {
+    body.innerHTML=
+      '<h3>喜宴规矩</h3>'+
+      '<div class="pt-sub">尚未读到</div>'+
+      '<div class="empty-note">你还没看过门上那张红纸。<br><br>字是反的。得找一洼水。</div>'+
+      '<button class="close" id="btnCloseRules">收　起</button>';
+  }
+  document.getElementById('rules').classList.add('show');
+  document.getElementById('btnCloseRules').addEventListener('click',closeRules);
+}
+function closeRules(){ document.getElementById('rules').classList.remove('show'); }
+document.getElementById('btnRules').addEventListener('click',function(){ sfxTick(); openRules(); });
+document.getElementById('rules').addEventListener('click',function(e){
+  if(e.target===this) closeRules();
+});
+
+/* 键盘 */
+document.addEventListener('keydown',function(e){
+  var cs=document.querySelectorAll('#choices .choice');
+  if(!cs.length) return;
+  var k=parseInt(e.key,10);
+  if(k>=1&&k<=cs.length){ cs[k-1].click(); }
+});
+
+/* 启动 */
+updateHUD();
+syncSoundUI();
+showTitle();
+
+})();
+</script>
+</body>
+</html>
